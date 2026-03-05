@@ -81,11 +81,43 @@ class ReportGenerator:
             
         self.lines.append("")
         
+    def add_custom_section(self, title: str, data: Dict[str, Any]) -> None:
+        """添加自定义部分"""
+        icon = self._get_section_icon(title)
+        self.lines.extend([
+            f"{icon} 【{title}】",
+            "-" * 30
+        ])
+        
+        if data.get('status') == 'success':
+            for i, news in enumerate(data['data'][:5], 1):
+                self.lines.append(f"{i}. {news['title']}")
+                time_str = self._format_time(news.get('time', ''))
+                if time_str:
+                    self.lines.append(f"   ⏱️ {time_str}")
+        else:
+            self.lines.append(f"⚠️ {title}获取失败")
+            
+        self.lines.append("")
+        
+    def _get_section_icon(self, title: str) -> str:
+        """获取部分图标"""
+        icons = {
+            '东方财富': '💹',
+            '腾讯财经': '🐧',
+            '腾讯股市热点': '🔥',
+            '华尔街见闻': '🌐',
+            '华尔街见闻快讯': '⚡',
+            '财联社': '📢',
+            '财联社电报': '📡'
+        }
+        return icons.get(title, '📄')
+        
     def add_footer(self) -> None:
         """添加报告尾部"""
         self.lines.extend([
             "=" * 50,
-            "💡 数据来源: 新浪财经 / 今日头条 / 东方财富",
+            "💡 数据源: 新浪/头条/东方财富/腾讯/华尔街见闻/财联社",
             "⚠️ 投资有风险，入市需谨慎"
         ])
         
@@ -108,11 +140,13 @@ class ReportGenerator:
             return ""
             
     @staticmethod
-    def _format_time(time_str: str) -> str:
+    def _format_time(time_str) -> str:
         """格式化时间戳"""
         if not time_str:
             return ""
         try:
+            # 转换为字符串
+            time_str = str(time_str)
             # 尝试解析时间戳
             if time_str.isdigit():
                 dt = datetime.fromtimestamp(int(time_str))
@@ -121,4 +155,4 @@ class ReportGenerator:
                 return time_str[5:16]
             return time_str
         except (ValueError, TypeError):
-            return time_str
+            return str(time_str)
